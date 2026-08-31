@@ -1,25 +1,61 @@
-const businessCard = document.getElementById("businessCard");
+/* =========================================================
+   ARVION DIGITAL BUSINESS CARD
+   COMPLETE JAVASCRIPT
+========================================================= */
 
-const flipButton = document.getElementById("flipButton");
-
-const flipText = document.getElementById("flipText");
-
-const saveContact = document.getElementById("saveContact");
 
 /* =========================
-
-   CARD FLIP
-
+   GET ELEMENTS
 ========================= */
 
-function haptic(pattern = 15) {
-    // Works on Android browsers that support the Vibration API.
-    // Silently does nothing on browsers/devices that don't support it.
-    if ("vibrate" in navigator) {
-        navigator.vibrate(pattern);
+const businessCard = document.getElementById("businessCard");
+const flipButton = document.getElementById("flipButton");
+const flipText = document.getElementById("flipText");
+const saveContact = document.getElementById("saveContact");
+
+
+/* =========================
+   HAPTIC FEEDBACK
+========================= */
+
+function haptic(duration = 20) {
+
+    /*
+        navigator.vibrate() is supported mainly
+        on Android browsers.
+
+        On devices/browsers that don't support it,
+        nothing happens and the card continues
+        working normally.
+    */
+
+    if (
+        typeof navigator !== "undefined" &&
+        typeof navigator.vibrate === "function"
+    ) {
+
+        try {
+
+            // Stop any previous vibration
+            navigator.vibrate(0);
+
+            // Start new short vibration
+            navigator.vibrate(duration);
+
+        } catch (error) {
+
+            // Ignore unsupported vibration errors
+
+        }
+
     }
+
 }
 
+
+/* =========================
+   CARD FLIP
+========================= */
 
 function flipCard() {
 
@@ -28,245 +64,195 @@ function flipCard() {
     const flipped =
         businessCard.classList.contains("flipped");
 
-    flipText.textContent = flipped
-        ? "TAP / CLICK CARD TO FLIP BACK"
-        : "TAP / CLICK CARD TO FLIP";
 
-    // Haptic feedback for both flip directions
-    haptic(22);
-}
+    /* Change flip instruction */
 
-businessCard.addEventListener("click", function (event) {
+    if (flipped) {
 
-    if (
-        event.target.closest("a") ||
-        event.target.closest("button")
-    ) {
-        return;
+        flipText.textContent =
+            "TAP / CLICK CARD TO FLIP BACK";
+
+    } else {
+
+        flipText.textContent =
+            "TAP / CLICK CARD TO FLIP";
+
     }
 
-    flipCard();
+}
 
-});
-flipButton.addEventListener("click", function (event) {
-
-    event.stopPropagation();
-
-    flipCard();
-
-});
 
 /* =========================
-
-   KEYBOARD ACCESSIBILITY
-
+   CARD TOUCH
+   HAPTIC + FLIP
 ========================= */
 
-businessCard.addEventListener("keydown", function (event) {
+/*
+    pointerdown happens immediately when
+    the finger touches the card.
 
-    if (
+    This is where we trigger haptic feedback.
+*/
 
-        event.key === "Enter" ||
+businessCard.addEventListener(
+    "pointerdown",
+    function (event) {
 
-        event.key === " "
+        /*
+            Do NOT trigger card haptic when
+            touching a link or button.
+        */
 
-    ) {
+        if (
+            event.target.closest("a") ||
+            event.target.closest("button")
+        ) {
 
-        event.preventDefault();
+            return;
+
+        }
+
+
+        /* Short haptic when touching card */
+
+        haptic(20);
+
+    },
+    {
+        passive: true
+    }
+);
+
+
+/*
+    Click performs the actual flip.
+*/
+
+businessCard.addEventListener(
+    "click",
+    function (event) {
+
+        /*
+            Don't flip when clicking
+            contact links or buttons.
+        */
+
+        if (
+            event.target.closest("a") ||
+            event.target.closest("button")
+        ) {
+
+            return;
+
+        }
+
 
         flipCard();
 
     }
+);
 
-});
-
-businessCard.setAttribute("tabindex", "0");
 
 /* =========================
-
-   SAVE CONTACT
-
+   FLIP BUTTON
 ========================= */
 
-saveContact.addEventListener("click", function () {
-
-    const contact = {
-
-        name: "Dhruv Sharma",
-
-        organization: "ARVION Energy",
-
-        title: "Founder · Biomass Fuel Supply",
-
-        telephone: "+917082648186",
-
-        email: "YOUR_EMAIL_HERE",
-
-        url:
-
-            "https://dhruvvsharma001.github.io/biomass-website/"
-
-    };
-
-    /*
-
-        If the browser supports the Contact Picker API,
-
-        open the native contact saving interface.
-
-    */
-
-    if (
-
-        "contacts" in navigator &&
-
-        "ContactsManager" in window
-
-    ) {
-
-        alert(
-
-            "Your device may support direct contact saving. " +
-
-            "Please use the contact picker if it appears."
-
-        );
-
-        return;
-
-    }
-
-    /*
-
-        Universal fallback:
-
-        generate a .vcf contact file.
-
-    */
-
-    const vCard = [
-
-        "BEGIN:VCARD",
-
-        "VERSION:3.0",
-
-        "FN:Dhruv Sharma",
-
-        "ORG:ARVION Energy",
-
-        "TITLE:Founder · Biomass Fuel Supply",
-
-        "TEL;TYPE=CELL:+917082648186",
-
-        "EMAIL:YOUR_EMAIL_HERE",
-
-        "URL:https://dhruvvsharma001.github.io/biomass-website/",
-
-        "NOTE:Industrial Biomass Fuel Supply — Pellets, Briquettes & Bulk Supply",
-
-        "END:VCARD"
-
-    ].join("\r\n");
-
-    const blob = new Blob(
-
-        [vCard],
-
-        {
-
-            type: "text/vcard;charset=utf-8"
-
-        }
-
-    );
-
-    const url =
-
-        URL.createObjectURL(blob);
-
-    const link =
-
-        document.createElement("a");
-
-    link.href = url;
-
-    link.download =
-
-        "Dhruv-Sharma-ARVION.vcf";
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    document.body.removeChild(link);
-
-    URL.revokeObjectURL(url);
-
-});
-
-/* =========================
-
-   PREVENT DOUBLE TAP ZOOM
-
-========================= */
-
-let lastTouchEnd = 0;
-
-document.addEventListener(
-
-    "touchend",
-
+flipButton.addEventListener(
+    "click",
     function (event) {
 
-        const now =
+        event.stopPropagation();
 
-            Date.now();
+
+        /* Haptic for flip button */
+
+        haptic(20);
+
+
+        /* Flip card */
+
+        flipCard();
+
+    }
+);
+
+
+/* =========================
+   KEYBOARD ACCESSIBILITY
+========================= */
+
+businessCard.addEventListener(
+    "keydown",
+    function (event) {
 
         if (
-
-            now - lastTouchEnd <= 300
-
+            event.key === "Enter" ||
+            event.key === " "
         ) {
 
             event.preventDefault();
 
+
+            /* Haptic */
+
+            haptic(20);
+
+
+            /* Flip */
+
+            flipCard();
+
         }
 
-        lastTouchEnd = now;
-
-    },
-
-    false
-
+    }
 );
 
 
+/*
+    Make card keyboard accessible.
+*/
+
+businessCard.setAttribute(
+    "tabindex",
+    "0"
+);
+
 
 /* =========================
-   HAPTIC FEEDBACK — LINKS
+   CONTACT LINK HAPTICS
 ========================= */
 
 const contactLinks =
     document.querySelectorAll(".contact-row");
 
-contactLinks.forEach(function (link) {
 
-    link.addEventListener(
-        "pointerdown",
-        function () {
+contactLinks.forEach(
+    function (link) {
 
-            haptic(10);
+        /*
+            pointerdown happens immediately
+            when the user touches the link.
+        */
 
-        },
-        {
-            passive: true
-        }
-    );
+        link.addEventListener(
+            "pointerdown",
+            function () {
 
-});
+                haptic(10);
+
+            },
+            {
+                passive: true
+            }
+        );
+
+    }
+);
 
 
-/* Haptic feedback for Save Contact */
+/* =========================
+   SAVE CONTACT HAPTIC
+========================= */
 
 saveContact.addEventListener(
     "pointerdown",
@@ -278,4 +264,181 @@ saveContact.addEventListener(
     {
         passive: true
     }
+);
+
+
+/* =========================
+   SAVE CONTACT
+========================= */
+
+saveContact.addEventListener(
+    "click",
+    function () {
+
+        /*
+            Contact information
+        */
+
+        const contact = {
+
+            name:
+                "Dhruv Sharma",
+
+            organization:
+                "ARVION Energy",
+
+            title:
+                "Founder · Biomass Fuel Supply",
+
+            telephone:
+                "+917082648186",
+
+            /*
+                IMPORTANT:
+                Replace this with your real email.
+            */
+
+            email:
+                "YOUR_EMAIL_HERE",
+
+            url:
+                "https://dhruvvsharma001.github.io/biomass-website/"
+
+        };
+
+
+        /*
+            Create vCard.
+        */
+
+        const vCard = [
+
+            "BEGIN:VCARD",
+
+            "VERSION:3.0",
+
+            "FN:" +
+                contact.name,
+
+            "ORG:" +
+                contact.organization,
+
+            "TITLE:" +
+                contact.title,
+
+            "TEL;TYPE=CELL:" +
+                contact.telephone,
+
+            "EMAIL:" +
+                contact.email,
+
+            "URL:" +
+                contact.url,
+
+            "NOTE:Industrial Biomass Fuel Supply — Pellets, Briquettes & Bulk Supply",
+
+            "END:VCARD"
+
+        ].join("\r\n");
+
+
+        /*
+            Convert vCard to file.
+        */
+
+        const blob =
+            new Blob(
+                [vCard],
+                {
+                    type:
+                        "text/vcard;charset=utf-8"
+                }
+            );
+
+
+        /*
+            Create temporary URL.
+        */
+
+        const url =
+            URL.createObjectURL(blob);
+
+
+        /*
+            Create download link.
+        */
+
+        const link =
+            document.createElement("a");
+
+
+        link.href =
+            url;
+
+
+        link.download =
+            "Dhruv-Sharma-ARVION.vcf";
+
+
+        /*
+            Trigger download.
+        */
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+
+
+        /*
+            Clean up temporary URL.
+        */
+
+        setTimeout(
+            function () {
+
+                URL.revokeObjectURL(url);
+
+            },
+            1000
+        );
+
+    }
+);
+
+
+/* =========================
+   PREVENT BLUE TAP HIGHLIGHT
+   (BACKUP JS PROTECTION)
+========================= */
+
+document.addEventListener(
+    "selectstart",
+    function (event) {
+
+        if (
+            event.target.closest(".business-card")
+        ) {
+
+            event.preventDefault();
+
+        }
+
+    }
+);
+
+
+/* =========================
+   READY
+========================= */
+
+console.log(
+    "ARVION Digital Business Card loaded."
+);
+
+
+console.log(
+    "Haptic API supported:",
+    typeof navigator.vibrate === "function"
 );
