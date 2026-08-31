@@ -12,20 +12,28 @@ const saveContact = document.getElementById("saveContact");
 
 ========================= */
 
+function haptic(pattern = 15) {
+    // Works on Android browsers that support the Vibration API.
+    // Silently does nothing on browsers/devices that don't support it.
+    if ("vibrate" in navigator) {
+        navigator.vibrate(pattern);
+    }
+}
+
+
 function flipCard() {
 
     businessCard.classList.toggle("flipped");
 
     const flipped =
-
         businessCard.classList.contains("flipped");
 
     flipText.textContent = flipped
-
         ? "TAP / CLICK CARD TO FLIP BACK"
-
         : "TAP / CLICK CARD TO FLIP";
 
+    // Haptic feedback for both flip directions
+    haptic(22);
 }
 
 businessCard.addEventListener("click", function (event) {
@@ -230,4 +238,44 @@ document.addEventListener(
 
     false
 
+);
+
+
+
+/* =========================
+   HAPTIC FEEDBACK — LINKS
+========================= */
+
+const contactLinks =
+    document.querySelectorAll(".contact-row");
+
+contactLinks.forEach(function (link) {
+
+    link.addEventListener(
+        "pointerdown",
+        function () {
+
+            haptic(10);
+
+        },
+        {
+            passive: true
+        }
+    );
+
+});
+
+
+/* Haptic feedback for Save Contact */
+
+saveContact.addEventListener(
+    "pointerdown",
+    function () {
+
+        haptic(18);
+
+    },
+    {
+        passive: true
+    }
 );
