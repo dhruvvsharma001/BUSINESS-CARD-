@@ -1,3 +1,21 @@
+/* Remove blue tap/selection highlight on mobile */
+* {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+
+.business-card,
+.card-inner,
+.card-face,
+.flip-button {
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+
+
 :root {
 
     --background: #0d0d0b;
@@ -287,15 +305,26 @@ a {
 }
 
 .business-card {
-
     width: min(100%, 680px);
-
     aspect-ratio: 1.68 / 1;
-
     perspective: 1800px;
-
     cursor: pointer;
 
+    /* Prevent mobile blue flash */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    outline: none;
+    touch-action: manipulation;
+}
+
+
+
+.business-card:focus,
+.business-card:focus-visible,
+.business-card:active {
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .card-inner {
