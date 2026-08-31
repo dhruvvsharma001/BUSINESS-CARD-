@@ -30,30 +30,16 @@ function flipCard() {
 
 businessCard.addEventListener("click", function (event) {
 
-    /*
-
-        Don't flip the card when someone
-
-        clicks an interactive element on the back.
-
-    */
-
     if (
-
         event.target.closest("a") ||
-
         event.target.closest("button")
-
     ) {
-
         return;
-
     }
 
     flipCard();
 
 });
-
 flipButton.addEventListener("click", function (event) {
 
     event.stopPropagation();
