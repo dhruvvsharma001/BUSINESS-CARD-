@@ -18,35 +18,98 @@ const saveContact = document.getElementById("saveContact");
    HAPTIC FEEDBACK
 ========================= */
 
-function haptic(duration = 20) {
+function haptic(type = "light") {
 
     /*
-        navigator.vibrate() is supported mainly
+        Web haptic feedback is mainly supported
         on Android browsers.
 
-        On devices/browsers that don't support it,
-        nothing happens and the card continues
-        working normally.
+        If the browser does not support vibration,
+        the card continues working normally.
     */
 
     if (
-        typeof navigator !== "undefined" &&
-        typeof navigator.vibrate === "function"
+        typeof navigator === "undefined" ||
+        typeof navigator.vibrate !== "function"
     ) {
+        return;
+    }
 
-        try {
+    try {
 
-            // Stop any previous vibration
-            navigator.vibrate(0);
+        switch (type) {
 
-            // Start new short vibration
-            navigator.vibrate(duration);
+            /* ---------------------------------
+               STRONG FLIP HAPTIC
+               Short → pause → short
+               --------------------------------- */
 
-        } catch (error) {
+            case "flip":
 
-            // Ignore unsupported vibration errors
+                navigator.vibrate([
+                    35,
+                    20,
+                    45
+                ]);
+
+                break;
+
+
+            /* ---------------------------------
+               STRONG BUTTON HAPTIC
+               --------------------------------- */
+
+            case "button":
+
+                navigator.vibrate(55);
+
+                break;
+
+
+            /* ---------------------------------
+               LIGHT CONTACT LINK HAPTIC
+               --------------------------------- */
+
+            case "link":
+
+                navigator.vibrate(18);
+
+                break;
+
+
+            /* ---------------------------------
+               STRONG SAVE CONTACT HAPTIC
+               --------------------------------- */
+
+            case "save":
+
+                navigator.vibrate([
+                    35,
+                    25,
+                    55
+                ]);
+
+                break;
+
+
+            /* ---------------------------------
+               DEFAULT
+               --------------------------------- */
+
+            default:
+
+                navigator.vibrate(20);
+
+                break;
 
         }
+
+    } catch (error) {
+
+        /*
+            Ignore vibration errors so they
+            never break the business card.
+        */
 
     }
 
@@ -65,7 +128,7 @@ function flipCard() {
         businessCard.classList.contains("flipped");
 
 
-    /* Change flip instruction */
+    /* Update flip instruction */
 
     if (flipped) {
 
@@ -84,14 +147,13 @@ function flipCard() {
 
 /* =========================
    CARD TOUCH
-   HAPTIC + FLIP
 ========================= */
 
 /*
     pointerdown happens immediately when
     the finger touches the card.
 
-    This is where we trigger haptic feedback.
+    This gives instant haptic feedback.
 */
 
 businessCard.addEventListener(
@@ -99,8 +161,8 @@ businessCard.addEventListener(
     function (event) {
 
         /*
-            Do NOT trigger card haptic when
-            touching a link or button.
+            Do not trigger the card flip haptic
+            when touching a link or button.
         */
 
         if (
@@ -113,9 +175,11 @@ businessCard.addEventListener(
         }
 
 
-        /* Short haptic when touching card */
+        /*
+            Strong premium flip haptic.
+        */
 
-        haptic(20);
+        haptic("flip");
 
     },
     {
@@ -124,17 +188,17 @@ businessCard.addEventListener(
 );
 
 
-/*
-    Click performs the actual flip.
-*/
+/* =========================
+   CARD CLICK → FLIP
+========================= */
 
 businessCard.addEventListener(
     "click",
     function (event) {
 
         /*
-            Don't flip when clicking
-            contact links or buttons.
+            Contact links and buttons
+            should NOT flip the card.
         */
 
         if (
@@ -158,18 +222,27 @@ businessCard.addEventListener(
 ========================= */
 
 flipButton.addEventListener(
+    "pointerdown",
+    function () {
+
+        /*
+            Strong button haptic.
+        */
+
+        haptic("button");
+
+    },
+    {
+        passive: true
+    }
+);
+
+
+flipButton.addEventListener(
     "click",
     function (event) {
 
         event.stopPropagation();
-
-
-        /* Haptic for flip button */
-
-        haptic(20);
-
-
-        /* Flip card */
 
         flipCard();
 
@@ -193,12 +266,16 @@ businessCard.addEventListener(
             event.preventDefault();
 
 
-            /* Haptic */
+            /*
+                Haptic where supported.
+            */
 
-            haptic(20);
+            haptic("button");
 
 
-            /* Flip */
+            /*
+                Flip card.
+            */
 
             flipCard();
 
@@ -209,7 +286,7 @@ businessCard.addEventListener(
 
 
 /*
-    Make card keyboard accessible.
+    Allow keyboard focus.
 */
 
 businessCard.setAttribute(
@@ -229,16 +306,20 @@ const contactLinks =
 contactLinks.forEach(
     function (link) {
 
-        /*
-            pointerdown happens immediately
-            when the user touches the link.
-        */
-
         link.addEventListener(
             "pointerdown",
             function () {
 
-                haptic(10);
+                /*
+                    Light haptic for:
+                    Call
+                    WhatsApp
+                    Email
+                    Website
+                    Location
+                */
+
+                haptic("link");
 
             },
             {
@@ -258,7 +339,11 @@ saveContact.addEventListener(
     "pointerdown",
     function () {
 
-        haptic(18);
+        /*
+            Strong confirmation haptic.
+        */
+
+        haptic("save");
 
     },
     {
@@ -295,7 +380,8 @@ saveContact.addEventListener(
 
             /*
                 IMPORTANT:
-                Replace this with your real email.
+                Replace this with your actual
+                professional email.
             */
 
             email:
@@ -307,9 +393,9 @@ saveContact.addEventListener(
         };
 
 
-        /*
-            Create vCard.
-        */
+        /* =========================
+           CREATE VCARD
+        ========================= */
 
         const vCard = [
 
@@ -342,9 +428,9 @@ saveContact.addEventListener(
         ].join("\r\n");
 
 
-        /*
-            Convert vCard to file.
-        */
+        /* =========================
+           CREATE FILE
+        ========================= */
 
         const blob =
             new Blob(
@@ -356,17 +442,17 @@ saveContact.addEventListener(
             );
 
 
-        /*
-            Create temporary URL.
-        */
+        /* =========================
+           CREATE TEMPORARY URL
+        ========================= */
 
         const url =
             URL.createObjectURL(blob);
 
 
-        /*
-            Create download link.
-        */
+        /* =========================
+           CREATE DOWNLOAD LINK
+        ========================= */
 
         const link =
             document.createElement("a");
@@ -380,9 +466,9 @@ saveContact.addEventListener(
             "Dhruv-Sharma-ARVION.vcf";
 
 
-        /*
-            Trigger download.
-        */
+        /* =========================
+           DOWNLOAD
+        ========================= */
 
         document.body.appendChild(link);
 
@@ -391,9 +477,9 @@ saveContact.addEventListener(
         document.body.removeChild(link);
 
 
-        /*
-            Clean up temporary URL.
-        */
+        /* =========================
+           CLEANUP
+        ========================= */
 
         setTimeout(
             function () {
@@ -409,8 +495,8 @@ saveContact.addEventListener(
 
 
 /* =========================
-   PREVENT BLUE TAP HIGHLIGHT
-   (BACKUP JS PROTECTION)
+   PREVENT TEXT SELECTION
+   ON BUSINESS CARD
 ========================= */
 
 document.addEventListener(
@@ -430,7 +516,7 @@ document.addEventListener(
 
 
 /* =========================
-   READY
+   DEVICE / HAPTIC STATUS
 ========================= */
 
 console.log(
